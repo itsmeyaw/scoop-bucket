@@ -1,0 +1,14 @@
+{
+    "version": "0.1.0",
+    "description": "Mock HTTP APIs from the command line",
+    "homepage": "https://github.com/itsmeyaw/mockaw",
+    "license": "Apache-2.0",
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/itsmeyaw/mockaw/releases/download/v0.1.0/mockaw-cli-0.1.0-windows-x64.zip",
+            "hash": "c06bf6c314d65a3357404215db7a72c056aaf55e9f6095835ac690afd729af96",
+            "extract_dir": "mockaw-cli-0.1.0-windows-x64"
+        }
+    },
+    "bin": "mockaw.exe"
+}

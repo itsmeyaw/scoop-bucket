@@ -1,0 +1,20 @@
+{
+    "version": "0.1.0",
+    "description": "Mock HTTP APIs on your own computer",
+    "homepage": "https://github.com/itsmeyaw/mockaw",
+    "license": "Apache-2.0",
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/itsmeyaw/mockaw/releases/download/v0.1.0/Mockaw-0.1.0-windows-x64.zip",
+            "hash": "8fdff887d582aea1f3e5375ae146def03729f0e86d65aedc75c55d727eba1e3d",
+            "extract_dir": "mockaw-desktop-windows-x86_64"
+        }
+    },
+    "shortcuts": [
+        [
+            "mockaw-desktop.exe",
+            "Mockaw"
+        ]
+    ],
+    "notes": "Mockaw is not signed. Windows does not warn about it, because Scoop does not mark its downloads."
+}
