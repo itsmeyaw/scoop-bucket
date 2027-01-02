@@ -16,8 +16,7 @@ file that was released, not that it is harmless.
 
 ## Mockaw
 
-[Mockaw on GitHub](https://github.com/itsmeyaw/mockaw). **The first release is pending**, so its
-commands do not work yet.
+[Mockaw on GitHub](https://github.com/itsmeyaw/mockaw).
 
 **Installing it this way skips the SmartScreen warning.** Mockaw has no Windows certificate. For a
 download from a browser, Windows says so and asks before it runs. Scoop does not mark its downloads,
