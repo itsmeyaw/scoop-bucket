@@ -1,4 +1,4 @@
-# Once a day, takes over the latest published release of Mockaw. Run it by hand right after publishing.
+# Once a day, takes over the latest published release of every app. Run it by hand right after publishing.
 name: Update
 
 on:
@@ -16,20 +16,25 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Write the files for the latest release
+      - name: Write the files for the latest releases
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if ! gh api repos/itsmeyaw/mockaw/releases/latest --silent 2>error.txt; then
-            grep -q "HTTP 404" error.txt || { cat error.txt; exit 1; }
-            echo "Mockaw has no published release yet."
-            exit 0
-          fi
-          rm error.txt
-          ./update.sh
-          git add -A
-          git diff --cached --quiet && exit 0
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "mockaw $(git show :bucket/mockaw.json | grep -m 1 -oE '[0-9]+\.[0-9]+\.[0-9]+')"
+          failed=0
+          for script in update/*.sh; do
+            app=$(basename "$script" .sh)
+            # One app that fails does not hold up the others.
+            if ! version=$("$script"); then
+              echo "::error::$app was not updated"
+              failed=1
+              git reset -q --hard
+              git clean -fdq
+              continue
+            fi
+            git add -A
+            git diff --cached --quiet || git commit -m "$app $version"
+          done
           git push
+          exit "$failed"

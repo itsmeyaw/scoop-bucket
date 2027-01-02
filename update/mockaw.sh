@@ -1,16 +1,20 @@
 #!/bin/sh
 # Writes the manifests of the app and the command for the latest published release of Mockaw.
-# To try files that are not published: VERSION=1.2.3 BASE=https://… SUMS=SHA256SUMS ./update.sh
+# To try files that are not published: VERSION=1.2.3 BASE=https://… SUMS=SHA256SUMS update/mockaw.sh
 set -eu
-cd "$(dirname "$0")"
+cd "$(dirname "$0")/.."
 repo=itsmeyaw/mockaw
 if [ -z "${VERSION:-}" ]; then
-    # Drafts and prereleases are never the latest release.
-    tag=$(gh api "repos/$repo/releases/latest" --jq .tag_name)
-    VERSION=${tag#v}
-    BASE=https://github.com/$repo/releases/download/$tag
     SUMS=$(mktemp)
     trap 'rm -f "$SUMS"' EXIT
+    # Drafts and prereleases are never the latest release.
+    if ! tag=$(gh api "repos/$repo/releases/latest" --jq .tag_name 2>"$SUMS"); then
+        grep -q "HTTP 404" "$SUMS" || { cat "$SUMS" >&2; exit 1; }
+        echo "$repo has no published release yet." >&2
+        exit 0
+    fi
+    VERSION=${tag#v}
+    BASE=https://github.com/$repo/releases/download/$tag
     curl -fsSL --retry 3 "$BASE/SHA256SUMS" -o "$SUMS"
 fi
 printf '%s\n' "$VERSION" | grep -qxE '[0-9]+\.[0-9]+\.[0-9]+' || { echo "$VERSION is no version" >&2; exit 1; }
@@ -33,3 +37,4 @@ manifest "Mockaw-$VERSION-windows-x64.zip" mockaw-desktop-windows-x86_64 \
 manifest "mockaw-cli-$VERSION-windows-x64.zip" "mockaw-cli-$VERSION-windows-x64" \
     "Mock HTTP APIs from the command line" '{"bin": "mockaw.exe"}' >bucket/mockaw-cli.json.new
 for name in mockaw mockaw-cli; do mv "bucket/$name.json.new" "bucket/$name.json"; done
+echo "$VERSION"
